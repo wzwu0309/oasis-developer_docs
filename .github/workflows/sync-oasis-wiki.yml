@@ -1,0 +1,76 @@
+name: Sync Oasis Wiki Docs
+
+on:
+  schedule:
+    # UTC 18:30 每天 = 北京时间（UTC+8）每天 02:30（与课程同步错峰）
+    - cron: '30 18 * * *'
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'sync_oasis_wiki.sh'
+      - '.github/workflows/sync-oasis-wiki.yml'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: '强制重新拉取全部 Wiki 文档'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: sync-oasis-wiki-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync-wiki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run wiki doc sync script
+        run: |
+          chmod +x sync_oasis_wiki.sh
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ./sync_oasis_wiki.sh --force
+          else
+            ./sync_oasis_wiki.sh
+          fi
+
+      - name: Commit and push updated wiki docs
+        id: commit_wiki
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- Oasis_Wiki_Docs wiki_sync_state.tsv
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync Oasis wiki documents"
+            for attempt in 1 2 3; do
+              git pull --rebase origin "${GITHUB_REF_NAME}"
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Push failed after 3 attempts" >&2
+                exit 1
+              fi
+              sleep 3
+            done
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "没有新增或更新的 Wiki 文档。"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Trigger README tree update if wiki changed
+        if: steps.commit_wiki.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run update-readme.yml --ref "${GITHUB_REF_NAME}"

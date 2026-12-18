@@ -7,7 +7,7 @@ COURSE_TYPE=1                                  # 1 = 工坊教学
 PAGE_SIZE=12                                   # 每页拉取章节数
 
 SAVE_DIR="./Oasis_Course_Docs"                 # 文档保存根目录
-STATE_FILE="./sync_state.tsv"                  # 本地同步状态记录文件
+STATE_FILE="./course_sync_state.tsv"                  # 本地同步状态记录文件
 
 AUTO_EXTRACT=true                              # true: 下载后自动解压到同名文件夹
 OVERWRITE_EXTRACT=true                         # true: 清空旧解压目录再重新解压；false: 增量覆盖

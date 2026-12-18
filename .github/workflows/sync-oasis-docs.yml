@@ -17,9 +17,14 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: sync-oasis-docs-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   sync-docs:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,10 +39,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Oasis_Course_Docs sync_state.tsv
+          git add -A -- Oasis_Course_Docs course_sync_state.tsv
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync Oasis course documents"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin "${GITHUB_REF_NAME}"
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Push failed after 3 attempts" >&2
+                exit 1
+              fi
+              sleep 3
+            done
             echo "changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "没有新增或更新的课程文档。"
@@ -49,4 +64,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh workflow run update-readme.yml --ref ${{ github.ref_name }}
+          gh workflow run update-readme.yml --ref "${GITHUB_REF_NAME}"

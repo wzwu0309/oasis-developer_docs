@@ -7,15 +7,21 @@ on:
       - master
     paths:
       - 'Oasis_Course_Docs/**'
+      - 'Oasis_Wiki_Docs/**'
       - '.github/workflows/update-readme.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-readme-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   update-tree:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -23,9 +29,14 @@ jobs:
       - name: Generate sorted directory tree and update README.md
         run: |
           python3 - << 'EOF'
-          import os, re
+          import os
+          import re
 
-          ROOT_DIR = "Oasis_Course_Docs"
+          COURSE_DIR = "Oasis_Course_Docs"
+          WIKI_DIR = "Oasis_Wiki_Docs"
+
+          COURSE_MAX_DEPTH = 3  # 章节 -> 小节 -> 具体文档
+          WIKI_MAX_DEPTH = 2    # 大分类 -> 子分类/版本日志（完整清单见 llms.txt）
 
           IGNORE_NAMES = {
               ".git",
@@ -37,12 +48,12 @@ jobs:
               ".idea",
               ".vscode",
               "sync_oasis_docs.sh",
+              "sync_oasis_wiki.sh",
               "sync_state.tsv",
+              "wiki_sync_state.tsv",
               "README.md",
           }
           IGNORE_EXTENSIONS = (".sh", ".tsv", ".zip")
-
-          MAX_DEPTH = 3  # 从 Oasis_Course_Docs 往下算 3 层：章节 -> 小节 -> 具体文档文件名
 
           CN_NUM_MAP = {
               "零": 0, "〇": 0,
@@ -81,7 +92,10 @@ jobs:
               return total + current
 
           def natural_sort_key(name: str):
-              m_chap = re.match(r"^\s*第\s*([一二三四五六七八九十百千万零〇壹贰叁肆伍陆柒捌玖拾佰仟\d]+)\s*章", name)
+              m_chap = re.match(
+                  r"^\s*第\s*([一二三四五六七八九十百千万零〇壹贰叁肆伍陆柒捌玖拾佰仟\d]+)\s*章",
+                  name,
+              )
               chap_order = cn_to_int(m_chap.group(1)) if m_chap else 999999
 
               tokens = []
@@ -102,30 +116,48 @@ jobs:
                   return True
               return False
 
-          def build_tree(dir_path, prefix="", depth=1):
-              if depth > MAX_DEPTH or not os.path.exists(dir_path):
+          def count_files(dir_path: str) -> int:
+              total = 0
+              for _, _, files in os.walk(dir_path):
+                  total += sum(1 for f in files if not should_ignore(f))
+              return total
+
+          def build_tree(dir_path: str, max_depth: int, show_truncated_count: bool = False, prefix: str = "", depth: int = 1):
+              if depth > max_depth or not os.path.exists(dir_path):
                   return []
-              entries = [
-                  e for e in os.listdir(dir_path)
-                  if not should_ignore(e)
-              ]
+              entries = [e for e in os.listdir(dir_path) if not should_ignore(e)]
               entries.sort(key=lambda x: (not os.path.isdir(os.path.join(dir_path, x)), natural_sort_key(x)))
 
               lines = []
               for idx, name in enumerate(entries):
                   full_path = os.path.join(dir_path, name)
+                  is_dir = os.path.isdir(full_path)
                   is_last = (idx == len(entries) - 1)
                   connector = "└── " if is_last else "├── "
-                  display_name = f"{name}/" if os.path.isdir(full_path) else name
+
+                  if is_dir:
+                      suffix = ""
+                      if show_truncated_count and depth == max_depth:
+                          cnt = count_files(full_path)
+                          suffix = f" ({cnt} 篇)"
+                      display_name = f"{name}/{suffix}"
+                  else:
+                      display_name = name
+
                   lines.append(f"{prefix}{connector}{display_name}")
 
-                  if os.path.isdir(full_path):
+                  if is_dir and depth < max_depth:
                       extension = "    " if is_last else "│   "
-                      lines.extend(build_tree(full_path, prefix + extension, depth + 1))
+                      lines.extend(
+                          build_tree(full_path, max_depth, show_truncated_count, prefix + extension, depth + 1)
+                      )
               return lines
 
-          tree_lines = ["```text", f"{ROOT_DIR}/"] + build_tree(ROOT_DIR) + ["```"]
-          tree_block = "<!-- TREE_START -->\n" + "\n".join(tree_lines) + "\n<!-- TREE_END -->"
+          def render_section(root_dir: str, max_depth: int, show_truncated_count: bool = False) -> str:
+              if not os.path.exists(root_dir):
+                  return ""
+              lines = ["```text", f"{root_dir}/"] + build_tree(root_dir, max_depth, show_truncated_count) + ["```"]
+              return "\n".join(lines)
 
           readme_path = "README.md"
           if not os.path.exists(readme_path):
@@ -134,19 +166,47 @@ jobs:
           with open(readme_path, "r", encoding="utf-8") as f:
               content = f.read()
 
-          new_content, count = re.subn(
-              r"<!-- TREE_START -->[\s\S]*?<!-- TREE_END -->",
-              tree_block,
-              content
-          )
+          course_md = render_section(COURSE_DIR, COURSE_MAX_DEPTH, show_truncated_count=False)
+          wiki_md = render_section(WIKI_DIR, WIKI_MAX_DEPTH, show_truncated_count=True)
+          if wiki_md and os.path.exists(os.path.join(WIKI_DIR, "llms.txt")):
+              wiki_total = count_files(WIKI_DIR) - 1  # 排除 llms.txt 本身
+              wiki_md += f"\n\n> 共收录 **{wiki_total}** 篇官方文档，完整 Agent 索引见 [`{WIKI_DIR}/llms.txt`](./{WIKI_DIR}/llms.txt)。"
 
-          if count == 0:
-              raise ValueError("README.md 中未找到 <!-- TREE_START --> 和 <!-- TREE_END --> 标记")
+          has_wiki_marker = bool(re.search(r"<!-- WIKI_TREE_START -->[\s\S]*?<!-- WIKI_TREE_END -->", content))
+          new_content = content
+
+          if has_wiki_marker:
+              if course_md:
+                  course_block = f"<!-- TREE_START -->\n{course_md}\n<!-- TREE_END -->"
+                  new_content, c1 = re.subn(
+                      r"<!-- TREE_START -->[\s\S]*?<!-- TREE_END -->",
+                      lambda _: course_block,
+                      new_content,
+                  )
+                  if c1 == 0:
+                      raise ValueError("README.md 中未找到 <!-- TREE_START --> 和 <!-- TREE_END --> 标记")
+
+              wiki_block = f"<!-- WIKI_TREE_START -->\n{wiki_md}\n<!-- WIKI_TREE_END -->"
+              new_content, _ = re.subn(
+                  r"<!-- WIKI_TREE_START -->[\s\S]*?<!-- WIKI_TREE_END -->",
+                  lambda _: wiki_block,
+                  new_content,
+              )
+          else:
+              parts = [p for p in (course_md, wiki_md) if p]
+              combined_block = "<!-- TREE_START -->\n" + "\n\n".join(parts) + "\n<!-- TREE_END -->"
+              new_content, count = re.subn(
+                  r"<!-- TREE_START -->[\s\S]*?<!-- TREE_END -->",
+                  lambda _: combined_block,
+                  new_content,
+              )
+              if count == 0:
+                  raise ValueError("README.md 中未找到 <!-- TREE_START --> 和 <!-- TREE_END --> 标记")
 
           if new_content != content:
-              with open(readme_path, "w", encoding="utf-8") as f:
+              with open(readme_path, "w", encoding="utf-8", newline="\n") as f:
                   f.write(new_content)
-              print("README.md 目录结构已按章节次序更新。")
+              print("README.md 目录结构已更新。")
           else:
               print("目录结构无变化，跳过更新。")
           EOF
@@ -158,5 +218,15 @@ jobs:
           git add README.md
           if ! git diff --cached --quiet; then
             git commit -m "docs: auto-update sorted directory tree in README.md"
-            git push
+            for attempt in 1 2 3; do
+              git pull --rebase origin "${GITHUB_REF_NAME}"
+              if git push; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "Push failed after 3 attempts" >&2
+                exit 1
+              fi
+              sleep 3
+            done
           fi
