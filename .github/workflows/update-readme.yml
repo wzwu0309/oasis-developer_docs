@@ -47,9 +47,9 @@ jobs:
               "node_modules",
               ".idea",
               ".vscode",
-              "sync_oasis_docs.sh",
+              "sync_oasis_course.sh",
               "sync_oasis_wiki.sh",
-              "sync_state.tsv",
+              "course_sync_state.tsv",
               "wiki_sync_state.tsv",
               "README.md",
           }

@@ -9,8 +9,8 @@ on:
       - main
       - master
     paths:
-      - 'sync_oasis_docs.sh'
-      - '.github/workflows/sync-oasis-docs.yml'
+      - 'sync_oasis_course.sh'
+      - '.github/workflows/sync-oasis-course.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,11 +18,11 @@ permissions:
   actions: write
 
 concurrency:
-  group: sync-oasis-docs-${{ github.ref }}
+  group: sync-oasis-course-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  sync-docs:
+  sync-course:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -31,15 +31,15 @@ jobs:
 
       - name: Run course doc sync script
         run: |
-          chmod +x sync_oasis_docs.sh
-          ./sync_oasis_docs.sh
+          chmod +x sync_oasis_course.sh
+          ./sync_oasis_course.sh
 
       - name: Commit and push updated docs
         id: commit_docs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- Oasis_Course_Docs course_sync_state.tsv
+          git add -A -- Oasis_Course_Docs sync_state.tsv
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync Oasis course documents"
             for attempt in 1 2 3; do
