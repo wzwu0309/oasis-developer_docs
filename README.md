@@ -142,16 +142,18 @@ Oasis_Wiki_Docs/
 │   └── 绿洲启元编辑器基础术语.md
 ├── 进阶内容/
 │   ├── GamePlay系统/ (110 篇)
-│   ├── UI系统/ (20 篇)
+│   ├── UI系统/ (21 篇)
 │   ├── 和平精英集成功能/ (19 篇)
 │   ├── 存档/ (3 篇)
 │   ├── 模式编辑器/ (3 篇)
 │   ├── 输入系统/ (1 篇)
 │   ├── Actor属性复制.md
 │   ├── RAF 框架基准教程.md
+│   ├── UGCAsyncUtility_开发者使用说明.md
 │   ├── 使用枚举类型.md
 │   ├── 回流机制说明.md
 │   ├── 新手引导组件.md
+│   ├── 游戏新手引导规范.md
 │   ├── 特效编辑器.md
 │   ├── 绿洲启元玩法开发框架介绍.md
 │   ├── 网络同步系统介绍.md
@@ -178,7 +180,7 @@ Oasis_Wiki_Docs/
 └── 资源商店.md
 ```
 
-> 共收录 **355** 篇官方文档，完整 Agent 索引见 [`Oasis_Wiki_Docs/llms.txt`](./Oasis_Wiki_Docs/llms.txt)。
+> 共收录 **358** 篇官方文档，完整 Agent 索引见 [`Oasis_Wiki_Docs/llms.txt`](./Oasis_Wiki_Docs/llms.txt)。
 <!-- WIKI_TREE_END -->
 
 ---
