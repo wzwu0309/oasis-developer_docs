@@ -33,7 +33,7 @@ Task事件适用于技能Task产生的附带条件的效果，例如近战攻击
 ![ScreenShot_2026-10-13_093820_998.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/1ttxsScreenShot_2026-10-13_093820_998.png)
 ![跳转.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/nbsn9%E8%B7%B3%E8%BD%AC.png)
 
->Task事件节点的使用方式和全局事件节点相同：[全局事件节点](https://developer.gp.qq.com/wikieditor/#/catalog/20152) 
+>Task事件节点的使用方式和全局事件节点相同：[全局事件节点](#/wiki?h=ZbVeL7AG) 
 
 <br>
 

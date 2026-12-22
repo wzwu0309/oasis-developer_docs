@@ -20,6 +20,6 @@ source_url: "https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=W4zJUNwZ
    ![屏幕截图 2026-11-24 101637 1.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/kP6sC%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-11-24%20101637%201.png)
    <br>
 
-> 启用UGC快捷栏时需要在【玩法通用配置】的 "Game Part" 中配置 "GP_BackpackV2" 以 [启用UGC背包系统](https://developer.gp.qq.com/wikieditor/#/catalog/20104?autoJump=%E5%90%AF%E7%94%A8%E8%83%8C%E5%8C%85%E7%B3%BB%E7%BB%9F)
+> 启用UGC快捷栏时需要在【玩法通用配置】的 "Game Part" 中配置 "GP_BackpackV2" 以 [启用UGC背包系统](#/wiki?h=OAv2Lp4x&autoJump=%E5%90%AF%E7%94%A8%E8%83%8C%E5%8C%85%E7%B3%BB%E7%BB%9F)
 
 ![屏幕截图 2026-12-01 105751.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/XsUTY%E5%B1%8F%E5%B9%95%E6%88%AA%E5%9B%BE%202026-12-01%20105751.png)

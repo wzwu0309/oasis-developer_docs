@@ -726,7 +726,7 @@ end
 
 #### TipsUI模板
 
-配置UI控件之后，参考 [背包接入UGCTips系统](https://developer.gp.qq.com/wikieditor/#/catalog/20463) 进行配置。
+配置UI控件之后，参考 [背包接入UGCTips系统](#/wiki?h=-Di0_E_S) 进行配置。
 
 **效果**
 
@@ -809,7 +809,7 @@ end
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/zoma4image.png)
 
-5. 在 PlayerController 蓝图中使用接口挂载该UI，同时需要注意调用控件的初始化接口 ``InitConfig()`` ，如果在蓝图中配置了相关参数，这里可不传参，锚点设置可参考 [和平控件锚点](https://developer.gp.qq.com/wikieditor/#/catalog/20097)
+5. 在 PlayerController 蓝图中使用接口挂载该UI，同时需要注意调用控件的初始化接口 ``InitConfig()`` ，如果在蓝图中配置了相关参数，这里可不传参，锚点设置可参考 [和平控件锚点](#/wiki?h=Z1hBqDCI)
 
 ![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/LQZQlimage.png)
 

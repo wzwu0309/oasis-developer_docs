@@ -937,7 +937,7 @@ self:BindProperty(self.Panel_Root, self.VMProperties.PanelOpacity, "Opacity")
 
 ### 7.7 ClientScriptModule 管理 VM 与 Widget（标准模式）
 
-完整示例见 [§2.4](#24-counterclientmodulelua持有-vm-和-widget)。职责清单：
+完整示例见 [§2.4](#/wiki?h=PRuoEF3C&autoJump=2.4%20CounterClientModule.lua%EF%BC%88%E6%8C%81%E6%9C%89%20VM%20%E5%92%8C%20Widget%EF%BC%89)。职责清单：
 
 1. 本地玩家及所需 DataModule 就绪后再创建 VM（用 `AsyncIfThen` 等待），避免 DataSource 找不到数据。
 2. VM 保存在模块实例字段中，提供语义明确的获取方法（如 `GetViewModel()`）。
