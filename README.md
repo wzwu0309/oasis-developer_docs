@@ -105,7 +105,7 @@ Oasis_Wiki_Docs/
 ├── 新手入门/
 │   ├── 实现HelloWord/ (1 篇)
 │   ├── 游戏场景/ (13 篇)
-│   ├── 资源管理与编辑/ (11 篇)
+│   ├── 资源管理与编辑/ (12 篇)
 │   ├── 编辑器源码管理使用指南.md
 │   └── 预置游戏规则.md
 ├── 版本日志/
@@ -159,7 +159,7 @@ Oasis_Wiki_Docs/
 │   ├── 网络同步系统介绍.md
 │   └── 自定义行为统计.md
 ├── 通用功能/
-│   ├── 交互物/ (1 篇)
+│   ├── 交互物/ (2 篇)
 │   ├── GamePart模块化.md
 │   ├── Tween功能.md
 │   ├── 假人匹配补充接入指南.md
@@ -180,7 +180,7 @@ Oasis_Wiki_Docs/
 └── 资源商店.md
 ```
 
-> 共收录 **358** 篇官方文档，完整 Agent 索引见 [`Oasis_Wiki_Docs/llms.txt`](./Oasis_Wiki_Docs/llms.txt)。
+> 共收录 **360** 篇官方文档，完整 Agent 索引见 [`Oasis_Wiki_Docs/llms.txt`](./Oasis_Wiki_Docs/llms.txt)。
 <!-- WIKI_TREE_END -->
 
 ---
