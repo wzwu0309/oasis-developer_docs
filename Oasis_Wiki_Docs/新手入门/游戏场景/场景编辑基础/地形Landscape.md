@@ -74,3 +74,78 @@ source_url: "https://developer.gp.qq.com/oasiswikiweb/#/index?path_hash=Tk8h2Wmd
 ### 7. 噪点工具
 
 噪点工具将应用一个噪点过滤器，在地形高度图表面生成各种变化效果。
+
+<br>
+
+## 三、MatID多层地形材质
+
+默认地形仅支持绘制3层图层，目前新增一种地形模式，支持8层地形的绘制。
+
+### 1、创建MatID多层地形
+
+新建地形配置需勾选【Enable MaterialId Shading】。
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/9v83Dimage.png)
+
+点击“创建”按钮创建地形。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/rd5N1image.png)
+
+新地形类型会出现相关配置文件，编辑地形后需确保相关配置文件保存。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/OK1fNimage.png)
+
+### 2、MatID多层地形绘制
+
+新地形类型需切换至“SplatPaint”进行绘制。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/K4lm0image.png)
+
+与默认的权重图地形类似，点击对应的层，即可绘制对应层的权重。MatID多层地形最多支持8层地形层的绘制。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/Ygiuwimage.png)
+
+也可以快捷更换地形层使用的贴图，更换完毕后注意保存变更的配置文件。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/KBqAaimage.png)
+
+贴图的替换存在一定要求：
+
+1. Diffuse所有贴图的尺寸需保持一致
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/JHSC7image.png)
+
+2. Normal所有贴图的尺寸需保持一致
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/TNUtlimage.png)
+
+3. Diffuse所有贴图的格式要一致，并且是否有A通道这点也需保持一致
+
+假设使用了不符合要求的贴图，将会弹窗提示原因。
+
+![图片1211.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/hsgRy%E5%9B%BE%E7%89%871211.png)
+
+### 3、MatID Fallback
+
+> 注意：MatID Fallback Texture Settings 条目下的三层，仅做该低端机回退方案，贴图的替换，无法实际绘制层。实际绘制层，请切到MatID多层地形预览模式，再绘制
+
+在游戏中，应对性能较差的机型，存在一个回退方案，会把MatID多层地形回退到3层的权重图地形。
+
+可以点击“Preview Fallback Landscape”按钮切换成MatID Fallback预览。
+
+![图片12112.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/eK591%E5%9B%BE%E7%89%8712112.png)
+
+切换后的效果如下：
+
+![图片12111.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/P5gLC%E5%9B%BE%E7%89%8712111.png)
+
+回退的映射如下：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/f6ypYimage.png)
+
+也能替换MatID回退材质方案的贴图。
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/eCjTkimage.png)
+
+再次点击按钮，退出预览：
+
+![image.png](https://cgugc-video-test-1258633575.cos.ap-shanghai.myqcloud.com/wiki_picture/0plNSimage.png)
